@@ -1,0 +1,90 @@
+name: site-watch
+
+# Daily public checks of thevillagedentist.com for search and AI discoverability.
+# Reads public URLs only; uses no secrets beyond the built-in GITHUB_TOKEN.
+on:
+  schedule:
+    - cron: "17 10 * * *"   # 10:17 UTC daily (05:17 Toronto in winter)
+  workflow_dispatch:
+    inputs:
+      accept_sitemap_drop:
+        description: "Accept a deliberate large drop in sitemap URLs as the new baseline"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: site-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run checks
+        id: checks
+        env:
+          SITE_WATCH_ACCEPT_SITEMAP_DROP: ${{ inputs.accept_sitemap_drop && '1' || '0' }}
+        run: |
+          set +e
+          python3 watch/site_watch.py --spec watch/spec.json --root .
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Commit snapshots when they change
+        run: |
+          git config user.name "site-watch[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add snapshots watch/REPORT.md
+          if git diff --cached --quiet; then
+            echo "No snapshot change."
+          else
+            git commit -m "site-watch: snapshot $(date -u +%F)"
+            git pull --rebase --quiet origin "${GITHUB_REF_NAME}"
+            git push
+          fi
+
+      - name: Open, update or close the alert issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS: ${{ steps.checks.outputs.status }}
+        run: |
+          if [ ! -f watch/issue-body.md ]; then
+            printf 'site-watch did not finish; see the Actions log.\n\n<!-- signature: crash -->\n' > watch/issue-body.md
+            echo crash > watch/fail-signature.txt
+          fi
+          if [ "$(gh api "repos/${GITHUB_REPOSITORY}" --jq .has_issues)" != "true" ]; then
+            echo "::notice::Issues are disabled on this repository; relying on the failed-run email. Enable Issues in Settings to get the alert issue."
+            exit 0
+          fi
+          sig="$(cat watch/fail-signature.txt)"
+          num="$(gh issue list --label site-watch --state open --json number --jq '.[0].number // empty')"
+          if [ "$STATUS" != "0" ]; then
+            gh label create site-watch --color B60205 --description "Automated site-watch alert" --force
+            if [ -z "$num" ]; then
+              gh issue create --title "site-watch: checks failing on thevillagedentist.com" \
+                --label site-watch --body-file watch/issue-body.md
+            else
+              last="$(gh issue view "$num" --json body,comments \
+                --jq '[.body] + [.comments[].body] | map(select(test("signature: "))) | last // ""' \
+                | sed -n 's/.*signature: \([0-9a-f]*\).*/\1/p')"
+              if [ "$last" != "$sig" ]; then
+                gh issue comment "$num" --body-file watch/issue-body.md
+              else
+                echo "Same failures as last report; no new comment."
+              fi
+            fi
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --comment "All site-watch checks pass as of $(date -u '+%F %H:%M UTC')."
+          fi
+
+      - name: Mark the run failed when checks fail
+        if: steps.checks.outputs.status != '0'
+        run: |
+          echo "site-watch found failing checks; see watch/REPORT.md and the site-watch issue."
+          exit 1
