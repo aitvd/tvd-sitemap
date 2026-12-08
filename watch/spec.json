@@ -1,0 +1,42 @@
+{
+  "origin": "https://thevillagedentist.com",
+  "newest_posts": 3,
+  "sitemap_max_drop": 0.1,
+  "llms_max_links": 80,
+  "ai_probe_path": "/",
+  "pages": [
+    {"path": "/", "required_types": ["Dentist", "WebSite"]},
+    {"path": "/home", "required_types": ["Dentist", "WebSite"]},
+    {"path": "/about-us", "required_types": ["AboutPage"]},
+    {"path": "/our_services", "required_types": ["MedicalWebPage"]},
+    {"path": "/contact", "required_types": ["ContactPage"]},
+    {"path": "/appointment", "required_types": ["Dentist"]},
+    {"path": "/invisalign", "required_types": ["Dentist", "MedicalWebPage", "Service"]},
+    {"path": "/dental-implants", "required_types": ["Dentist", "MedicalWebPage", "Service"]},
+    {"path": "/cdcp", "required_types": ["Dentist", "MedicalWebPage", "Service"]},
+    {"path": "/emergency-dentist", "required_types": ["Dentist", "MedicalWebPage", "Service"]},
+    {"path": "/blog", "required_types": [], "noindex_expected": true},
+    {"path": "/post/root-canal-cost-toronto", "required_types": ["Article"]}
+  ],
+  "post_required_types": ["Article"],
+  "redirects": [
+    {"from": "http://thevillagedentist.com/", "to": "https://thevillagedentist.com/"},
+    {"from": "https://www.thevillagedentist.com/post/root-canal-cost-toronto", "to": "https://thevillagedentist.com/post/root-canal-cost-toronto"},
+    {"from": "https://thevillagedentist.ca/", "to": "https://thevillagedentist.com/"},
+    {"from": "https://thevillagedentist.com/services", "to": "https://thevillagedentist.com/our_services"},
+    {"from": "https://thevillagedentist.com/13b1538ba44bda17f1fbea2b76a61eaa90361d3bf065be0e0f541def298bfb89.txt", "to": "https://aitvd.github.io/tvd-sitemap/13b1538ba44bda17f1fbea2b76a61eaa90361d3bf065be0e0f541def298bfb89.txt"}
+  ],
+  "sitemap_should_exclude": ["/services", "/blog"],
+  "robots_explicit_agents": ["OAI-SearchBot", "ChatGPT-User", "GPTBot", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "bingbot"],
+  "ai_user_agents": {
+    "GPTBot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)",
+    "OAI-SearchBot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot",
+    "ChatGPT-User": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+    "ClaudeBot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+    "PerplexityBot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
+    "bingbot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/131.0 Safari/537.36",
+    "Googlebot": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "Applebot": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)"
+  },
+  "report_phrases": []
+}
